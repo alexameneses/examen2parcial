@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de la segunda parcial POO</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="app.js"></script>
+    <style>
+       
+  body {
+  background-color: #f5f7fa;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  width: 70%;
+  margin: auto;
+
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#cuerpo {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 600px;
+  margin: auto;
+  
+}
+.dropdown-toggle {
+  background-color: #6c5ce7;
+  color: white;
+  border: none;
+}
+
+.dropdown-toggle:hover {
+  background-color: #4834d4;
+}
+input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+button {
+  margin-top: 10px;
+  margin-right: 5px;
+   background-color: #181142;
+    color: white;
+  border: none;
+
+}
+
+#listaPersonas {
+  margin-top: 20px;
+  list-style: none;
+  padding: 0;
+}
+
+#listaPersonas li {
+  background: #e9f0ff;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/*Aquí se esconden los inputs para que el usuario los vea
+dependiendo de su elección*/
+#dprofesor, #dalumno {
+  margin-top: 10px;
+  display: none;
+}
+    </style>
+</head>
+
+<!--Aquí comienza el cuerpo del programa-->
+<body>
+    <h1>Registro de personas</h1>
+    <br>
+    <div id="cuerpo">   
+      <!--DropDown para elegir entre estudiante y profesor-->
+    <div class="dropdown">
+  <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Tipo
+  </button>
+  <ul class="dropdown-menu">
+    <!--Las opciones del dropdown -->
+    <li><button class="dropdown-item" type="button" onclick="seleccionarTipo('estudiante')">Estudiante</button></li>
+    <li><button class="dropdown-item" type="button" onclick="seleccionarTipo('profesor')">Profesor</button></li>
+  </ul>
+</div>
+  </ul>
+</div>
+<br>
+<br>
+<!--Entradas de datos base-->
+<div id="ipersona">
+<label for="Nombre">Nombre:</label>
+    <input type="text" id="innombre"> <br>
+    <label for="edad">Edad:</label>
+    <input type="number" id="inedad"><br>
+    <label for="secso">Genero:</label>
+    <input type="text" id="insexo"> <br>
+</div>
+<!--Entrada de datos de profesor agrega materia y nivel-->
+    <div id="dprofesor">
+        <label for="materia">Materia que imparte: </label>
+        <input type="text" id="inmateria"><br>
+        <label for="nivel">Nivel donde imparte clases: </label>
+        <input type="text" id="innivel"> <br>
+
+<!--Entrada de datos para alumno agrega carrera y semestre-->
+    </div>
+    <div id="dalumno">
+        <label for="carrera">Carrera:</label>
+        <input type="text" id="incarrera"> <br>
+        <label for="semestre">Semestre:</label>
+        <input type="text" id="insemestre"> <br>
+    </div>
+    <!--Botones para agregar a la persona y para borrar la memoria completa-->
+    <button onclick="agregarPersona()">Guardar</button>
+    <button onclick="limpiarPersonas()">Limpiar personas</button>
+    <!--Segundo dropdown para elegir si mostrar solo alumnos o solo maestros-->
+     <div class="dropdown">
+  <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Mostrar por tipo  </button>
+  <ul class="dropdown-menu">
+    <li><button class="dropdown-item" type="button" onclick="mostrarTipo('estudiante')">Estudiante</button></li>
+    <li><button class="dropdown-item" type="button" onclick="mostrarTipo('profesor')">Profesor</button></li>
+  </ul>
+</div>
+  </ul>
+<div>
+  <!--Aquí se imprimen las personas registradas-->
+    <ul id="listaPersonas"></ul>
+</div>
+</div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      //Clase base, aquí se obtiene nombre, edad y género de la persona
+class Persona {
+    constructor (nombre, edad, genero){
+        this.nombre = nombre;
+        this.edad = edad;
+        this.genero = genero;
+
+    }
+   
+}
+//Clase estudiante hereda a persona y agrega carrera y semestre
+class Estudiante extends Persona {
+    constructor(nombre, edad, genero, carrera, semestre) {
+        super(nombre, edad, genero);
+        this.carrera = carrera;
+        this.semestre = semestre;
+    }
+    
+}
+//Clase profesor hereda a persona y agrega materia y nivel
+class Profesor extends Persona {
+    constructor(nombre, edad, genero, materia, nivel) {
+        super(nombre, edad, genero);
+        this.materia = materia;
+        this.nivel = nivel;
+    }
+   
+}
+
+//Aquí se guarda la opción seleccionada (profesor/estudiante)
+let tipoSeleccionado = "";
+//Se manda a llamar cuando se de clic al dropdown
+function seleccionarTipo(tipo) {
+ tipoSeleccionado = tipo; //Aqui se guarda la info
+  let prof = document.getElementById("dprofesor"); //Se convierte en variables usables
+  let alum = document.getElementById("dalumno");
+//si el tipo es estudiante muestra los inputs escondidos en pantalla
+//para que puedan ser rellenados
+  if (tipo === "estudiante") {
+    alum.style.display = "block";
+    prof.style.display = "none";
+    //si la opción es profesor muestra los inputs escondidos
+  } else if (tipo === "profesor") {
+    prof.style.display = "block";
+    alum.style.display = "none";
+  }
+}
+//array en donde se guardan las personas
+let personas = [];
+//Función para que podamos hacer uso del DOM
+window.onload = function () {
+    let datos = JSON.parse(localStorage.getItem("personas"));
+    if(datos) {  //si encuentra datos los envía al array
+        personas = datos;
+    } //aquí muestra las personas guardadas
+    mostrarPersonas();
+}
+//Función para agregar personas
+//convierte el valor de los inputs a variables usables
+function agregarPersona() {
+    const nombre = document.getElementById("innombre").value;
+    const genero = document.getElementById("insexo").value;
+    const edad = document.getElementById("inedad").value;
+    //Aquí se guardan los objetos creados
+    let nuevo;
+    //con un if se validan los campos
+    if(nombre==="" || genero ==="" || edad ===""){
+        alert("rellena todos los campos");
+        return;
+    }
+    //en caso de no seleccionar un tipo se muestra una alerta
+    if(tipoSeleccionado === "") {
+        alert("Selecciona un tipo");
+        return;
+    }
+    //Los inputs extra por tipo se agregan una vez se haga la selección del dropbox
+    if(tipoSeleccionado === "estudiante") {
+        const carrera = document.getElementById("incarrera").value;
+        const semestre = document.getElementById("insemestre").value;
+
+        nuevo = new Estudiante (nombre, edad, genero, carrera, semestre);
+    } else if (tipoSeleccionado === "profesor") {
+        const materia = document.getElementById("inmateria").value;
+        const nivel = document.getElementById("innivel").value;
+
+        nuevo = new Profesor (nombre, edad, genero, materia, nivel);
+    }
+    personas.push(nuevo);
+    nuevo.tipo = tipoSeleccionado;
+    //Se guarda en la memoria
+    localStorage.setItem("personas", JSON.stringify(personas));
+    //se actualiza solo
+    mostrarPersonas();
+}
+
+//Usando un ciclo recorremos el array para imprimir
+//dependiendo de la selección del usuario
+//ya sea profesor o alumno se imprime con la info necesaria
+function mostrarPersonas() {
+    let lista = document.getElementById("listaPersonas");
+    lista.innerHTML = "";
+    personas.forEach((p, index) => {
+        let texto = "";
+        if(p.tipo === "estudiante") {
+            texto = `<b>Tipo:</b>Estudiante <br>
+            <b>Nombre: </b> ${p.nombre}<br>
+            <b>Edad: </b> ${p.edad} <br>
+            <b>Genero: </b>${p.genero}<br>
+            <b>Carrera:</b> ${p.carrera}<br>
+            <b> Semestre:</b> ${p.semestre} <br>
+            <button onclick="borrarPersona(${index})">Borrar </button>`;
+        }
+       else if(p.tipo === "profesor") {
+            texto = `<b>Tipo: </b>Profesor <br>
+             <b>Nombre: </b>${p.nombre}<br> 
+             <b> Edad:</b> ${p.edad}<br> 
+             <b> Genero:</b> ${p.genero}<br> 
+             <b> Materia:</b> ${p.materia}<br> 
+             <b> Nivel: </b>${p.nivel} 
+             <button onclick="borrarPersona()">Borrar</button> `;
+} 
+        //Se hace uso del DOM creanto un elemento de lista
+        //y agregandolo al html
+        let item = document.createElement("li");
+        item.innerHTML = texto;
+        lista.appendChild(item);
+    });
+
+    
+}
+//Aquí se borra la memoria completa utilizando .clear()
+//Primero se envía un confirm y si se obtiene respuesta vacía la memoria 
+function limpiarPersonas() {
+        if (confirm("Estas seguro de borrar a todos?")){
+        localStorage.clear();
+        personas = [];
+        mostrarPersonas();
+        }
+        
+    }
+    //usando .splice borramos a la persona en el índice encontrado
+    //es un botón que se encuentra en cada persona agregada
+function borrarPersona(index) {
+    personas.splice(index, 1);
+    localStorage.setItem("personas", JSON.stringify(personas));
+    mostrarPersonas();
+} 
+
+//Esta función filtra por tipo, se manda a llamar cuando se selecciona una opción del 
+//segundo dropbox, dependiendo se la elección es lo que se muestra.
+function mostrarTipo(filtro) {
+    let lista = document.getElementById("listaPersonas");
+    lista.innerHTML= "";
+
+    personas.forEach((p, index) => {
+        if(filtro && p.tipo !== filtro) return;
+        let texto = "";
+        //Se implementa un ciclo donde se imprime la información dependiendo de la selección
+        if(p.tipo === "estudiante") {
+            texto = `<b>Tipo:</b>Estudiante <br> 
+            <b>Nombre</b> ${p.nombre}<br> 
+            <b>Edad: </b> ${p.edad} <br>  
+            <b>Genero: </b>${p.genero}<br>  
+            <b>Carrera:</b> ${p.carrera}<br> 
+            <b> Semestre:</b> ${p.semestre} `; 
+           
+        } else {
+             texto = `<b>Tipo:</b>Profesor <br> 
+             <b>Nombre: </b>${p.nombre}<br> 
+             <b> Edad:</b> ${p.edad}<br> 
+             <b> Genero:</b> ${p.genero}<br> 
+             <b> Materia:</b> ${p.materia}<br> 
+             <b> Nivel: </b>${p.nivel} 
+             <button onclick="borrarPersona()">Borrar</button>`;
+
+        }
+        //Aquí utilizamos el DOM para crear un elemento de lista, que vamos a utilizar
+        //para imprimir los resultados del filtro
+        let item = document.createElement("li");
+        item.innerHTML = texto;
+        lista.appendChild(item)
+    });
+
+}
+
+
+
+
+    </script>
+</body>
+
+</html>
